@@ -57,6 +57,7 @@ Table 3). `demand` = 0..1 = how far below setpoint the room is, clamped to
 | 2 | Every demanding room is a FLOOR room | the target is the floor loop cap (45 °C + the learned PID headroom only) |
 | 3 | No outdoor reading | the curve runs at a mild fallback (0 °C), warn once |
 | 4 | Demand vanished mid-burn | finish the minimum burn at the previous (low) setpoint, then stop |
+| 5 | The board reports a learned boiler ceiling (`tset_cap`) | the whole flow plan — curve, PID nudge, near-max watch, chart — runs inside that ceiling; the boiler's silent clamp never wastes headroom |
 
 ## Table 5 — TRV setpoint writes (smart rooms)
 
@@ -68,6 +69,18 @@ Table 3). `demand` = 0..1 = how far below setpoint the room is, clamped to
 | 4 | The user changes the temp on the TRV itself | HCC adopts the value; if it grid-matches a preset's temp, the preset is selected; otherwise it becomes the manual user target (same rules as the panel) |
 | 5 | HCC pushes a target, the TRV echoes it back | absorbed silently (that's the push echo) |
 | 6 | HCC pushes a target, the TRV clamps it to its own min/max | absorbed silently (the clamp echo): the TRV's own limit rules get their say |
+| 7 | A smart room demands heat but its TRV valve stands at 0% for 15 minutes (no window, heat mode, TRV not already heating) | **stuck-valve failover**: HCC writes the valve opening directly (demand-proportional, rate-limited); one HA notification explains it |
+| 8 | The TRV resumes its own modulation (reports heating), or demand ends, or supervision drops | HCC hands the valve back and stands down 30 min |
+
+## Table 5a — The valve failover ladder (smart rooms with a writable valve position)
+
+| # | Condition | Duration / gate |
+|---|---|---|
+| 1 | Valve reported 0% while real demand exists, heat mode active, no window open | 15 minutes before takeover |
+| 2 | HCC engaged | writes demand-proportional opening; re-asserts an unchanged value on a longer cadence if the position entity publishes coarsely |
+| 3 | TRV's own loop shows life (hvac action heating) | hand back immediately |
+| 4 | Demand below the open threshold for 5 minutes | hand back, leave the valve where it is |
+| 5 | After any hand-back | 30-minute stand-down before another takeover |
 
 
 ## Table 6 — Floor room (underfloor heating — beta)
@@ -308,8 +321,12 @@ sensors, learner scorecards, gas stats. All bounded.
   boundaries, gas gap under-count *documented* (fix planned), stale-restore
   validation (documented).
 - **[OPEN — planned]** ZonesBackup restore validation (1.4/11.2), setup-window
-  scheduler cleanup (1.2), gas gap bridging (7.2), ESP8266 OTA signing
-  (firmware), MQTT gw_override clamp (firmware), TSet clamp (firmware).
+  scheduler cleanup (1.2), gas gap bridging (7.2), post-cap balancing
+  verification pass, insulation-k setback depth, exercise-task evidence
+  improvements, AIpromotion criteria (after shadow winters).
+- **[CLOSED since v1.19–1.21]** ESP8266 OTA signing, MQTT gw_override clamp,
+  TSet clamp (board, learned echo ceiling), OTA delivery rewrite
+  (verified-pair serving), stuck-valve failover (hub takeover + hand-back).
 - **[OPEN — will not change]** occupancy/floor interplay (documented),
   board-owns-failsafe during HOLD (intentional), device-IP visibility
   (product trade-off).
