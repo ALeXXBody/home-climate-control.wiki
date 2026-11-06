@@ -1,50 +1,165 @@
 # Using the panel
 
-The HCC sidebar panel (click the **Home Climate** icon in the HA sidebar) has these tabs:
+After setup, **Home Climate** appears in the Home Assistant sidebar. It is a
+full-screen panel with live-updating data.
 
-## Home
+After any HCC update, **hard-refresh** the browser (Ctrl+Shift+R) to reload the
+panel.
 
-Overview: outdoor temperature, boiler flow/return, total demand, boiler status, and a **floor-plan** of your rooms showing each room's temperature and whether it's calling for heat. Tiles show humidity and target temperature.
+## Header
 
-## Rooms
+A live **boiler link pill** sits at the top right:
 
-One card per room. From here you:
+| Colour | Meaning |
+|---|---|
+| Green | Board online and the OpenTherm link to the boiler is alive |
+| Red — *Board offline* | No telemetry: MQTT down, wrong node id, or the board is off |
+| Red — *OT not linked* | The board is answering but the OpenTherm bus is not |
 
-- **Set a target temperature** for a room.
-- **Change the preset** (Comfort / Eco / Away / Boost / None).
-- **Turn a room on/off** (HVAC mode).
-- **Edit** a room (TRV, sensor, floor, heat-control mode).
+### Footer
 
-The per-room cards show live demand, whether the radiator is open, and window-open detection.
+The footer shows the version that is **running**, plus how long Home Assistant
+has been up:
 
-## Devices
+- `v1.32.0 · HA up 240 min`
+- **`code not loaded — restart HA`** appears when the files on disk are newer
+  than the loaded code. Updates only take effect after a full restart, and this
+  badge exists so a file-only update cannot silently leave old code running.
 
-The HCS board(s). Shows the node id, firmware version, online state, and the **Firmware update** action (OTA).
+## Tabs
 
-## Settings
+| Tab | What it is for |
+|---|---|
+| **Home** | Live overview: outdoor, flow, demand, room summary, the floor plan |
+| **Rooms** | Room cards, add/edit rooms, calibration |
+| **Statistics** | Daily gas, cost, heat demand and outdoor history |
+| **Device** | The linked board: its own control page, settings and firmware |
+| **Settings** | Integration options and the self-learning controls |
+| **Diagnostics** | Setup analyzer, curve, duty cycle, schedule, occupancy, setbacks |
+| **Debug** | Only when explicitly enabled: live event feed and TRV state table |
 
-Global tuning: curve (min/max flow, coefficient), auto-tune, auto-flow-cap, TRV balancing, boiler min modulation, gas meter settings, presets, wind compensation, schedule and occupancy.
+## Home tab
 
-> **Auto-Optimize** lives here — it's the master switch for the gas optimizers.
+| Display | Source |
+|---|---|
+| Outdoor temperature | Boiler OT sensor → HA fallback → last good reading |
+| Flow temperature | Current flow water temperature |
+| Return temperature | Current return temperature (if reported) |
+| Boiler modulation | Burner % (0–100) |
+| Flame / CH state | Live burner and CH status |
+| Gas estimate | Cost and rate from modulation or ΔT |
+| Demand | Which rooms are calling for heat |
 
-## Statistics
+Below the cards, the same rooms are laid out as a **floor plan** — one band per
+floor, each room tile showing temperature, target and state. Room tiles and room
+cards carry **battery chips**: 🔘 for the TRV, 🌡 for the temperature sensor.
+The weakest battery in the room is shown and anything at or below 20 % is marked
+low; rooms with no battery data show nothing.
 
-- Daily **gas** (kWh + cost) and **heat demand** bar charts (last 30 days).
-- Gas-vs-outdoor scatter with a trend line.
-- A recent-days table.
+## Rooms tab
 
-## Diagnostics
+Per-room cards:
 
-Control-loop internals: curve chart, condensing/flow-cap state, setback learning per room, dead-time estimates, insulation scores, calibration and balancing — useful when tuning or debugging.
+```
+┌──────────────────────┬──────────────┬──────────────────┐
+│ Room name            │   [thermo]   │ Mode  [Edit] [⚙] │
+│ 21.3 °C  ↑ warming   │   21.5 °C    │ Comfort  ▼       │
+└──────────────────────┴──────────────┴──────────────────┘
+```
 
-## Firmware
+| Left | Centre | Right |
+|---|---|---|
+| Room name, current temperature, trend arrow | Thermostat dial (target) | Mode/profile, Edit, Calibrate |
 
-List of the HCS firmware releases, with an **Install** button per board (OTA).
+**Mode and profile** are two separate controls:
 
-## Log
+- **Mode** — **Heat** (active) or **Off** (room disabled, no heating).
+- **Profile** — **none**, **away**, **eco**, **comfort** or **boost**. Each profile is
+  an absolute temperature you set once, and the schedule switches profiles when
+  one is configured.
 
-The board's OpenTherm console (frame-level) and syslog, for debugging OpenTherm issues.
+Every present profile is applied to the room's TRVs and shows up in the room's
+demand.
+
+**Insights** (expandable per card): warm rate (°C/h), dead time (min), pre-heat
+lead (min), learned setback depth (°C).
+
+**Add room** sits above the list. Smart rooms require at least one TRV; manual
+(observe-only) rooms do not.
+
+## Statistics tab
+
+- Daily gas in kWh and in cost
+- Heat demand as an average percentage, with 1-day and 30-day views
+- Burner hours and outdoor temperature buckets
+- Daily bar charts and a 30-day trend
+- Gas-versus-outdoor scatter: the house's heating signature
+
+## Device tab
+
+Everything about the one board this installation is bound to:
+
+- **Binding** — one installation controls exactly one board; no other app adopts
+  it automatically
+- **Board controls** — a live replica of the board's own web page: CH and DHW,
+  flow setpoint, max modulation, weather compensation, failsafe
+- **Settings sync** — reads and writes the board's settings (two-way)
+- **Firmware** — catalog from GitHub, the LAN mirror, per-device flash progress,
+  post-reboot success, and "update all outdated"
+
+## Settings tab
+
+Editable cards, one per concern:
+
+| Card | Controls |
+|---|---|
+| Board settings | The linked board and its connection details |
+| Curve & flow limits | Coefficient, min/max flow, auto-tune |
+| Outdoor & wind | Outdoor fallback sensor, wind trim toggle, weather entity, trim cap |
+| Low-load behaviour | Boiler minimum modulation %, duty cycling |
+| Schedule | Schedule entity, on/off presets |
+| Occupancy (phones) | Enable, presence entities, away/home presets |
+| Gas metering | Nameplate kW, minimum kW, nomod factor, calibration, price |
+| Auto-Optimize | Master gate for everything that writes to the system |
+| Preset temperatures | The absolute temperature behind each preset |
+| Your boiler | Make/model detection and manual selection |
+| Connection-loss failsafe | Device-side failsafe enable, flow, grace period |
+| Self-learning | Training dispatch, per-room scorecards, promotion |
+
+Toggles apply immediately; numeric and select fields have a **Save** button.
+Every change writes the integration options and reloads the integration — the
+same path as editing rooms. The HA integration page
+(**Settings → Devices & services → Configure**) exposes the same fields.
+
+## Diagnostics tab
+
+Read-only engineering telemetry, led by the **Setup & suggestions** checklist:
+every capability is ticked against the actual hardware and configuration (green
+= ready, orange = nice to have, red = misconfigured). Its rules are generic and
+run against your own entities — a smart room without a valve-position entity
+lists which TRVs report one, missing outdoor data flags the curve, an unset gas
+nameplate flags the estimate's accuracy.
+
+Then:
+
+- **Heating curve** — 24 h of operating points, coefficient and flow limits, plus
+  the boiler's learned maximum
+- **Burner cycles** — starts per hour, last reason, patience multiplier
+- **Gas** — mode, ΔT, modulation, nameplate, calibration, rate
+- **Schedule** — entity, type and state
+- **Occupancy** — presence state and last change
+- **Wind trim** — entity and current offset
+- **Rooms — setbacks & optional sensors** — learned depths, warm rates, dead
+  times, humidity and CO₂ sources
+- **Training data** — JSONL logger status
+- **1-Wire probes** — detected probes and their roles
+
+## Debug tab
+
+Hidden unless enabled. Shows a live event feed of what HCC actually did, and a
+per-room TRV state table: control mode, mode, room temperature, effective target,
+demand, valve position, temperature source and window flag.
 
 ---
 
-Next: [Gas optimization](Gas-optimization).
+Next: [Gas optimization](Gas-optimization) → [Troubleshooting](Troubleshooting).
