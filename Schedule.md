@@ -1,6 +1,16 @@
 # Schedule and occupancy
 
-Connect an HA schedule to drive room presets automatically.
+Connect an HA schedule to drive room presets automatically — or give each room
+its own program.
+
+## Per-room schedules (v1.37)
+
+Every room can have its own time program, edited from the room card's
+**Schedule** button in the temperature cluster. A room with its own schedule
+follows it; a room without one follows the house-wide schedule below. Each
+window picks a profile (none/away/eco/comfort/boost) with optional pre-heat,
+so the office can be comfort from 08:00 while the bedroom stays eco until
+22:00.
 
 ## Supported entity types
 

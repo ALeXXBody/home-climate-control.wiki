@@ -21,7 +21,7 @@ A live **boiler link pill** sits at the top right:
 The footer shows the version that is **running**, plus how long Home Assistant
 has been up:
 
-- `v1.32.0 · HA up 240 min`
+- `v1.37.2 · HA up 240 min`
 - **`code not loaded — restart HA`** appears when the files on disk are newer
   than the loaded code. Updates only take effect after a full restart, and this
   badge exists so a file-only update cannot silently leave old code running.
@@ -58,31 +58,34 @@ low; rooms with no battery data show nothing.
 
 ## Rooms tab
 
-Per-room cards:
+Each room is a compact card (v1.37 design):
 
-```
-┌──────────────────────┬──────────────┬──────────────────┐
-│ Room name            │   [thermo]   │ Mode  [Edit] [⚙] │
-│ 21.3 °C  ↑ warming   │   21.5 °C    │ Comfort  ▼       │
-└──────────────────────┴──────────────┴──────────────────┘
-```
+- **Left column** — the room's icon (each TRV shows its real product photo,
+  manual/valve rooms the valve photo, floor rooms a vector), the room name
+  (26 px) with the HEATING pill and the window-open pill beside it when active,
+  then a plain info stack: `Humidity`, `Sensor Battery`, `Valve Battery` —
+  low batteries flagged red; rows drop out when a room has no such sensor.
+- **Centre** — the temperature cluster, centred in the card and built from
+  three independent blocks: a fixed `−/+` column, the temperature tile, and a
+  fixed Schedule/Calibrate column. The tile shows **real / target** (target in
+  the accent colour, editable in place) with **Heat Demand** and **Valve
+  Opening** at its bottom edge. Changing a button can never resize the tile or
+  vice versa.
+- **Right column** — **Mode** (Heat/Off) and **Profile** dropdowns, and the
+  rail stack: **Insights** (dropdown), **Edit**, red **Delete** — all four
+  buttons identical in size and colour.
 
-| Left | Centre | Right |
-|---|---|---|
-| Room name, current temperature, trend arrow | Thermostat dial (target) | Mode/profile, Edit, Calibrate |
-
-**Mode and profile** are two separate controls:
-
-- **Mode** — **Heat** (active) or **Off** (room disabled, no heating).
-- **Profile** — **none**, **away**, **eco**, **comfort** or **boost**. Each profile is
-  an absolute temperature you set once, and the schedule switches profiles when
-  one is configured.
-
-Every present profile is applied to the room's TRVs and shows up in the room's
-demand.
+**Profiles drive the dial** (v1.37): selecting a profile writes its absolute
+temperature into the room's dial; `+/-` then fine-tune from there, and a nudge
+off the preset grid drops the profile to none. Schedule- and occupancy-applied
+presets do **not** move the dial — the setback model keeps your base setpoint.
 
 **Insights** (expandable per card): warm rate (°C/h), dead time (min), pre-heat
 lead (min), learned setback depth (°C).
+
+**Schedule** (the button in the cluster) opens the room's own time program —
+each room can have its own windows and presets (per-room schedules, v1.37);
+a room without one follows the house-wide schedule from Settings.
 
 **Add room** sits above the list. Smart rooms require at least one TRV; manual
 (observe-only) rooms do not.
@@ -105,7 +108,8 @@ Everything about the one board this installation is bound to:
   flow setpoint, max modulation, weather compensation, failsafe
 - **Settings sync** — reads and writes the board's settings (two-way)
 - **Firmware** — catalog from GitHub, the LAN mirror, per-device flash progress,
-  post-reboot success, and "update all outdated"
+  post-reboot success, "update all outdated", and a **Pull now** button that
+  makes an outdated board fetch and install the new firmware itself
 
 ## Settings tab
 

@@ -14,8 +14,8 @@ a self-tuning, per-room heating system:
 | | |
 |---|---|
 | **Integration repo** | [ALeXXBody/home-climate-control](https://github.com/ALeXXBody/home-climate-control) |
-| **Current version** | **v1.32.0** |
-| **Companion firmware** | [HCS v1.5.32](https://github.com/ALeXXBody/home-climate-system/releases/tag/v1.5.32) |
+| **Current version** | **v1.37.2** |
+| **Companion firmware** | [HCS v1.5.37](https://github.com/ALeXXBody/home-climate-system/releases/tag/v1.5.37) |
 | **Minimum Home Assistant** | 2026.10 |
 | **License** | MIT |
 

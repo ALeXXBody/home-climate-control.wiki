@@ -15,6 +15,8 @@ Two things get installed: the **HCC integration** in Home Assistant and the
 
 ### Marketplace (recommended)
 
+One-click: [**Open this repository in your Home Assistant Marketplace**](https://my.home-assistant.io/redirect/hacs_repository/?owner=ALeXXBody&repository=home-climate-control&category=integration).
+
 1. **Settings → Marketplace** → search **Home Climate Control** → **Install**
 2. **Restart Home Assistant** (Settings → System → Restart)
 3. **Settings → Devices & services → + Add integration**
