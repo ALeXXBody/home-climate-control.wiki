@@ -103,6 +103,10 @@ a room without one follows the house-wide schedule from Settings.
 - Heat demand as an average percentage, with 1-day and 30-day views
 - Burner hours and outdoor temperature buckets
 - Daily bar charts and a 30-day trend
+- Meter comparison (v1.39): with a meter sensor configured in the gas
+  options, the tab shows estimated vs metered gas per day and suggests a
+  calibration multiplier (median of the ratios, clamped 0.3–3.0). It is
+  never applied automatically — the Apply button writes it once
 - Degree-day efficiency (v1.38): gas normalised by heating degree days
   (base 15.5 °C) — the weather-honest kWh/°D number as a 30-day summary
   chip, a daily chart and a table column; days warmer than the base show a dash
