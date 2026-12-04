@@ -160,6 +160,11 @@ nameplate flags the estimate's accuracy.
 
 Then:
 
+- **Curve advice (v1.39)** — the Curve coefficient card reads out what the
+  auto-tuner has learned in plain language: the house's average error and
+  what it means, how many adjustments were made, the last action, and a
+  fixed-coefficient note when auto-tune is off. Read-only — the tuner
+  itself owns every change
 - **Heating curve** — 24 h of operating points, coefficient and flow limits, plus
   the boiler's learned maximum
 - **Burner cycles** — starts per hour, last reason, patience multiplier
