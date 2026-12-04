@@ -80,6 +80,13 @@ temperature into the room's dial; `+/-` then fine-tune from there, and a nudge
 off the preset grid drops the profile to none. Schedule- and occupancy-applied
 presets do **not** move the dial — the setback model keeps your base setpoint.
 
+**Heating blocks** (v1.38): every room reports why it is not calling for heat
+as a stable attribute — `off`, `window`, `manual` (observe-only) or
+`no_temperature`. When the reason is not already visible on the card (the
+OFF mode and the OPEN pill cover the first two), the room card shows a
+"no temperature data" badge: no usable reading and a silent TRV mean the
+loop cannot tell whether the room needs heat.
+
 **Insights** (expandable per card): warm rate (°C/h), dead time (min), pre-heat
 lead (min), learned setback depth (°C).
 
@@ -96,6 +103,9 @@ a room without one follows the house-wide schedule from Settings.
 - Heat demand as an average percentage, with 1-day and 30-day views
 - Burner hours and outdoor temperature buckets
 - Daily bar charts and a 30-day trend
+- Degree-day efficiency (v1.38): gas normalised by heating degree days
+  (base 15.5 °C) — the weather-honest kWh/°D number as a 30-day summary
+  chip, a daily chart and a table column; days warmer than the base show a dash
 - Gas-versus-outdoor scatter: the house's heating signature
 
 ## Device tab
